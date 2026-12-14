@@ -1,0 +1,34 @@
+{
+  "name": "Playtrail",
+  "id": "playtrail",
+  "available": true,
+  "short_desc": "Your own listening stats: one history of everything you play, on your own server.",
+  "author": "limcrfudeag51",
+  "port": 4110,
+  "categories": ["media", "music"],
+  "description": "Playtrail keeps track of all the music you listen to. It runs on your own server and collects what you play in all your music apps into one history.",
+  "tipi_version": 1,
+  "version": "0.4.5",
+  "source": "https://github.com/limcrfudeag51/playtrail",
+  "website": "https://github.com/limcrfudeag51/playtrail",
+  "exposable": true,
+  "dynamic_config": true,
+  "supported_architectures": ["amd64", "arm64"],
+  "form_fields": [
+    {
+      "type": "password",
+      "label": "Password",
+      "hint": "At least 8 characters. Used to log in to Playtrail.",
+      "required": true,
+      "env_variable": "PLAYTRAIL_PASSWORD"
+    },
+    {
+      "type": "text",
+      "label": "Trusted proxies",
+      "hint": "CIDRs whose X-Forwarded-For / X-Forwarded-Proto headers are trusted.",
+      "required": false,
+      "default": "127.0.0.1/32,::1/128,172.16.0.0/12",
+      "env_variable": "PLAYTRAIL_TRUSTED_PROXIES"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+name: Update Playtrail
+
+on:
+  repository_dispatch:
+    types: [playtrail-release]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v0.4.6)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bump Playtrail version
+        env:
+          TAG: ${{ github.event.client_payload.tag || inputs.tag }}
+        run: |
+          VERSION="${TAG#v}"
+          jq --arg v "$VERSION" '.version = $v | .tipi_version = (.tipi_version + 1)' \
+            apps/playtrail/config.json > tmp.json && mv tmp.json apps/playtrail/config.json
+          jq --arg img "ghcr.io/limcrfudeag51/playtrail:$TAG" '.services[0].image = $img' \
+            apps/playtrail/docker-compose.json > tmp.json && mv tmp.json apps/playtrail/docker-compose.json
+      - name: Commit and push
+        env:
+          TAG: ${{ github.event.client_payload.tag || inputs.tag }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/playtrail/config.json apps/playtrail/docker-compose.json
+          git diff --cached --quiet || git commit -m "chore(playtrail): update to $TAG"
+          git push

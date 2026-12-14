@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 2,
+  "services": [
+    {
+      "name": "playtrail",
+      "image": "ghcr.io/limcrfudeag51/playtrail:v0.4.5",
+      "isMain": true,
+      "internalPort": 4110,
+      "environment": {
+        "PLAYTRAIL_PASSWORD": "${PLAYTRAIL_PASSWORD}",
+        "PLAYTRAIL_TZ": "${TZ:-Europe/Amsterdam}",
+        "PLAYTRAIL_TRUSTED_PROXIES": "${PLAYTRAIL_TRUSTED_PROXIES:-127.0.0.1/32,::1/128,172.16.0.0/12}"
+      },
+      "volumes": [
+        {
+          "hostPath": "${APP_DATA_DIR}/data",
+          "containerPath": "/data"
+        }
+      ]
+    }
+  ]
+}
