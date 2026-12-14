@@ -1,13 +1,13 @@
 name: Update Playtrail
 
 on:
-  repository_dispatch:
-    types: [playtrail-release]
+  schedule:
+    - cron: "17 */6 * * *"
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag (e.g. v0.4.6)"
-        required: true
+        description: "Optional release tag override (e.g. v0.4.6)"
+        required: false
 
 permissions:
   contents: write
@@ -17,18 +17,39 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Bump Playtrail version
+      - name: Check latest Playtrail release
+        id: check
         env:
-          TAG: ${{ github.event.client_payload.tag || inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.tag }}
         run: |
+          TAG="${INPUT_TAG}"
+          if [ -z "$TAG" ]; then
+            TAG=$(gh release view --repo limcrfudeag51/playtrail --json tagName -q .tagName)
+          fi
           VERSION="${TAG#v}"
+          CURRENT=$(jq -r '.version' apps/playtrail/config.json)
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if [ "$VERSION" = "$CURRENT" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Bump Playtrail version
+        if: steps.check.outputs.changed == 'true'
+        env:
+          TAG: ${{ steps.check.outputs.tag }}
+          VERSION: ${{ steps.check.outputs.version }}
+        run: |
           jq --arg v "$VERSION" '.version = $v | .tipi_version = (.tipi_version + 1)' \
             apps/playtrail/config.json > tmp.json && mv tmp.json apps/playtrail/config.json
           jq --arg img "ghcr.io/limcrfudeag51/playtrail:$TAG" '.services[0].image = $img' \
             apps/playtrail/docker-compose.json > tmp.json && mv tmp.json apps/playtrail/docker-compose.json
       - name: Commit and push
+        if: steps.check.outputs.changed == 'true'
         env:
-          TAG: ${{ github.event.client_payload.tag || inputs.tag }}
+          TAG: ${{ steps.check.outputs.tag }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
