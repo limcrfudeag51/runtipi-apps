@@ -5,15 +5,21 @@
   "short_desc": "Your own listening stats: one history of everything you play, on your own server.",
   "author": "limcrfudeag51",
   "port": 4110,
-  "categories": ["media", "music"],
+  "categories": [
+    "media",
+    "music"
+  ],
   "description": "Playtrail keeps track of all the music you listen to. It runs on your own server and collects what you play in all your music apps into one history.",
-  "tipi_version": 1,
-  "version": "0.4.5",
+  "tipi_version": 2,
+  "version": "0.5.1",
   "source": "https://github.com/limcrfudeag51/playtrail",
   "website": "https://github.com/limcrfudeag51/playtrail",
   "exposable": true,
   "dynamic_config": true,
-  "supported_architectures": ["amd64", "arm64"],
+  "supported_architectures": [
+    "amd64",
+    "arm64"
+  ],
   "form_fields": [
     {
       "type": "password",
