@@ -10,8 +10,8 @@
     "music"
   ],
   "description": "Playtrail keeps track of all the music you listen to. It runs on your own server and collects what you play in all your music apps into one history.",
-  "tipi_version": 3,
-  "version": "0.5.2",
+  "tipi_version": 4,
+  "version": "0.5.3",
   "source": "https://github.com/limcrfudeag51/playtrail",
   "website": "https://github.com/limcrfudeag51/playtrail",
   "exposable": true,
