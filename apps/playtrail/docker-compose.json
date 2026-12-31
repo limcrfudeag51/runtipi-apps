@@ -3,7 +3,7 @@
   "services": [
     {
       "name": "playtrail",
-      "image": "ghcr.io/limcrfudeag51/playtrail:v0.5.6",
+      "image": "ghcr.io/limcrfudeag51/playtrail:v0.6.0",
       "isMain": true,
       "internalPort": 4110,
       "environment": {
